@@ -1363,14 +1363,14 @@ async function testSidecarThemeSyncEndToEnd() {
 
     onMessage({ data: { type: 'theme-change', payload: { cssVariables: { '--background': '#1f1f1f' } } } });
     assert.equal(rootDataset.theme, 'dark');
-    assert.deepEqual(posted.at(-1), {
+    assert.deepEqual(JSON.parse(JSON.stringify(posted.at(-1))), {
       msg: { type: 'ryugi-sidecar-theme', mode: 'dark' },
       origin: `http://127.0.0.1:${sidecarPort}`,
     });
 
     onMessage({ data: { type: 'theme-change', payload: { cssVariables: { '--background': '#ffffff' } } } });
     assert.equal(rootDataset.theme, 'light');
-    assert.deepEqual(posted.at(-1), {
+    assert.deepEqual(JSON.parse(JSON.stringify(posted.at(-1))), {
       msg: { type: 'ryugi-sidecar-theme', mode: 'light' },
       origin: `http://127.0.0.1:${sidecarPort}`,
     });
@@ -1407,7 +1407,10 @@ async function testSidecarThemeSyncEndToEnd() {
     };
 
     const autoEnv = makeBridgeEnv(null);
-    assert.deepEqual(autoEnv.parentPosted[0], { m: { type: 'ryugi-sidecar-theme-request' }, o: '*' });
+    assert.deepEqual(JSON.parse(JSON.stringify(autoEnv.parentPosted[0])), {
+      m: { type: 'ryugi-sidecar-theme-request' },
+      o: '*',
+    });
     const mql = autoEnv.win.matchMedia('(prefers-color-scheme: dark)');
     assert.equal(mql.matches, false);
     const changes = [];
